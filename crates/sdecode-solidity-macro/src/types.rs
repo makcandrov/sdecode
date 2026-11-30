@@ -36,12 +36,18 @@ pub fn get_sol_storage_type(
         }
         Type::Array(array) => {
             let elem_ty = get_sol_storage_type(sol_types, sc, &array.ty)?;
-            if let Some(size) = &array.size {
+            if let Some(size_expr) = &array.size {
                 let mut evaluator = Evaluator::new(sc.copied());
-                match evaluator.eval(size) {
+                match evaluator.eval(size_expr) {
                     Ok(size) => {
                         let size = usize::try_from(size).map_err(|_| {
-                            syn::Error::new(array.span(), "array length does not fit in usize")
+                            syn::Error::new(
+                                size_expr.span(),
+                                format!(
+                                    "array length does not fit in usize ({size} > {})",
+                                    usize::MAX
+                                ),
+                            )
                         })?;
                         let size = Literal::usize_unsuffixed(size);
                         quote_spanned! {array.span()=> #sol_types :: FixedArray<#elem_ty, #size> }
@@ -50,7 +56,7 @@ pub fn get_sol_storage_type(
                         if sc.is_some() {
                             return Err(err.into());
                         } else {
-                            if let Expr::Ident(ident) = &**size {
+                            if let Expr::Ident(ident) = &**size_expr {
                                 quote_spanned! {array.span()=> #sol_types :: FixedArray<#elem_ty, #ident> }
                             } else {
                                 return Err(syn::Error::new(array.span(), "expected literal"));
@@ -178,11 +184,17 @@ pub fn get_default_rust_type(sc: &Scope<'_>, ty: &Type) -> syn::Result<TokenStre
         }
         Type::Array(array) => {
             let elem_ty = get_default_rust_type(sc, &array.ty)?;
-            if let Some(size) = &array.size {
+            if let Some(size_expr) = &array.size {
                 let mut evaluator = Evaluator::new(*sc);
-                let size = evaluator.eval(size)?;
+                let size = evaluator.eval(size_expr)?;
                 let size = usize::try_from(size).map_err(|_| {
-                    syn::Error::new(array.span(), "array length does not fit in usize")
+                    syn::Error::new(
+                        size_expr.span(),
+                        format!(
+                            "array length does not fit in usize ({size} > {})",
+                            usize::MAX
+                        ),
+                    )
                 })?;
 
                 // Large fixed-size arrays can cause stack overflows when decoding

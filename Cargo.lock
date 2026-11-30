@@ -195,7 +195,7 @@ dependencies = [
  "rustc-hash",
  "secp256k1 0.31.1",
  "serde",
- "sha3",
+ "sha3 0.11.0",
 ]
 
 [[package]]
@@ -3153,6 +3153,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sha3"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc9bad02c26382724b2d2692c6f179285e4b54eeecd7968f52a50059c3c11759"
+dependencies = [
+ "digest 0.11.3",
+ "keccak",
+ "sponge-cursor",
+]
+
+[[package]]
 name = "sha3-asm"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3236,6 +3247,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "sponge-cursor"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
+
+[[package]]
 name = "stacker"
 version = "0.1.25"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3313,11 +3330,13 @@ dependencies = [
 [[package]]
 name = "syn-solidity-eval"
 version = "0.1.0"
-source = "git+https://github.com/makcandrov/syn-solidity-eval#212516e771c69cf5a765fd9560a1bb9c5cd9fcda"
+source = "git+https://github.com/makcandrov/syn-solidity-eval#173dbd1abf70f4cf2a3c1f6215ba42ee76a599a1"
 dependencies = [
- "alloy-primitives",
+ "const-hex",
  "proc-macro2",
  "quick-impl",
+ "ruint",
+ "sha3 0.12.0",
  "syn 3.0.10",
  "syn-solidity",
  "thiserror",
