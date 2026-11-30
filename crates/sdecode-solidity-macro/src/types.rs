@@ -1,10 +1,11 @@
 use std::{num::NonZero, ops::Deref};
 
-use crate::{array_size::ArraySizeEvaluator, pp::UserDefinedItem, scope::Scope};
+use crate::{pp::UserDefinedItem, scope::Scope};
 use proc_macro2::{Literal, TokenStream};
 use quote::{quote, quote_spanned};
 use syn::Ident;
 use syn_solidity::{Expr, Spanned, Type};
+use syn_solidity_eval::Evaluator;
 
 pub fn get_sol_storage_type(
     sol_types: &TokenStream,
@@ -36,14 +37,18 @@ pub fn get_sol_storage_type(
         Type::Array(array) => {
             let elem_ty = get_sol_storage_type(sol_types, sc, &array.ty)?;
             if let Some(size) = &array.size {
-                match ArraySizeEvaluator::new().eval(sc, size) {
+                let mut evaluator = Evaluator::new(sc.copied());
+                match evaluator.eval(size) {
                     Ok(size) => {
+                        let size = usize::try_from(size).map_err(|_| {
+                            syn::Error::new(array.span(), "array length does not fit in usize")
+                        })?;
                         let size = Literal::usize_unsuffixed(size);
                         quote_spanned! {array.span()=> #sol_types :: FixedArray<#elem_ty, #size> }
                     }
                     Err(err) => {
                         if sc.is_some() {
-                            return Err(err);
+                            return Err(err.into());
                         } else {
                             if let Expr::Ident(ident) = &**size {
                                 quote_spanned! {array.span()=> #sol_types :: FixedArray<#elem_ty, #ident> }
@@ -174,7 +179,11 @@ pub fn get_default_rust_type(sc: &Scope<'_>, ty: &Type) -> syn::Result<TokenStre
         Type::Array(array) => {
             let elem_ty = get_default_rust_type(sc, &array.ty)?;
             if let Some(size) = &array.size {
-                let size = ArraySizeEvaluator::new().eval(Some(sc), size)?;
+                let mut evaluator = Evaluator::new(*sc);
+                let size = evaluator.eval(size)?;
+                let size = usize::try_from(size).map_err(|_| {
+                    syn::Error::new(array.span(), "array length does not fit in usize")
+                })?;
 
                 // Large fixed-size arrays can cause stack overflows when decoding
                 if size <= 32 {

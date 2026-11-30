@@ -140,8 +140,7 @@ dependencies = [
 [[package]]
 name = "alloy-json-abi"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "858acd7fdad1e4a7057fd9c1b39c1f2cd6bcd57ebf3c56e2853c02ead049e816"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "alloy-primitives",
  "alloy-sol-type-parser",
@@ -174,8 +173,7 @@ dependencies = [
 [[package]]
 name = "alloy-primitives"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5e9dbd49258ac3ab893a481d46be29b58be7f734dcac46cd80b6b13ee36566c"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "alloy-rlp",
  "bytes",
@@ -190,7 +188,6 @@ dependencies = [
  "itoa",
  "k256 0.13.4",
  "keccak-asm",
- "paste",
  "proptest",
  "rand 0.9.5",
  "rapidhash",
@@ -237,22 +234,20 @@ dependencies = [
 [[package]]
 name = "alloy-sol-macro"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "60dd79f578c3912f1fc2a150dbeb8110b8cfb976c60f98ebf6de9d5da5965a2b"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "alloy-sol-macro-expander",
  "alloy-sol-macro-input",
  "proc-macro-error3",
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
 name = "alloy-sol-macro-expander"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9edb8520f2f94275e1caa73c85207dcc78ec402a9a4c429240f9a0783a8f16c0"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "alloy-sol-macro-input",
  "const-hex",
@@ -261,16 +256,15 @@ dependencies = [
  "proc-macro-error3",
  "proc-macro2",
  "quote",
- "sha3",
- "syn 2.0.119",
+ "syn 3.0.10",
  "syn-solidity",
+ "tiny-keccak",
 ]
 
 [[package]]
 name = "alloy-sol-macro-input"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "66af2d9344882172993be5f5cbfd349fdfa52cb548f7af8715b446fb35ef6001"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "const-hex",
  "dunce",
@@ -278,15 +272,14 @@ dependencies = [
  "macro-string",
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
  "syn-solidity",
 ]
 
 [[package]]
 name = "alloy-sol-type-parser"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77c2a8abc3334044013b23d5e438cc5dc802e5544cc42b713d0840d5185967cc"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "serde",
  "winnow",
@@ -295,8 +288,7 @@ dependencies = [
 [[package]]
 name = "alloy-sol-types"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e6f87cf007caa54e95455875fbd25879b008d0d9c7c340a2c258b3a3400a28c"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "alloy-json-abi",
  "alloy-primitives",
@@ -721,9 +713,9 @@ checksum = "76a2e8124351fda1ef8aaaa3bbd7ebbcb486bbcd4225aca0aa0d84bb2db8fecb"
 
 [[package]]
 name = "arrayvec"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "aurora-engine-modexp"
@@ -2106,13 +2098,13 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "macro-string"
-version = "0.2.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59a9dbbfc75d2688ed057456ce8a3ee3f48d12eec09229f560f3643b9f275653"
+checksum = "6e7b3a5bbb2f63aaa223a671ea1bd0e7bc16bd30ce387324cf63995deaddbbd2"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2481,9 +2473,9 @@ dependencies = [
 
 [[package]]
 name = "proc-macro-error-attr3"
-version = "3.0.1"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82366fd7d8b7a440d66d13418820c69df9b3908bcb1a0476d7f5ce5d12f5a04d"
+checksum = "9e564d14133360e1ae169ffde5da25881b5fa47261665b8e5713c212c27799da"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2491,14 +2483,14 @@ dependencies = [
 
 [[package]]
 name = "proc-macro-error3"
-version = "3.0.1"
+version = "3.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b511283ea8a74b4b39447b128c5d00f03a356b7424554b13e298a5550100d9ac"
+checksum = "8f0d4471b3436c22106b21913b1dda531558918ae9b7ec55d58aa84b43552233"
 dependencies = [
  "proc-macro-error-attr3",
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2914,8 +2906,9 @@ dependencies = [
  "proc-macro2",
  "quick-impl",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
  "syn-solidity",
+ "syn-solidity-eval",
 ]
 
 [[package]]
@@ -3309,13 +3302,25 @@ dependencies = [
 [[package]]
 name = "syn-solidity"
 version = "1.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb6a2e3c7f7a3e4e83d1752cec5d1e357ced0cf96e85419b6a07f227db3def3a"
+source = "git+https://github.com/makcandrov/alloy-core?branch=operators-order#20c069fab3f0adcbf5b57725fe8f5fada1fde8c7"
 dependencies = [
  "paste",
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
+]
+
+[[package]]
+name = "syn-solidity-eval"
+version = "0.1.0"
+source = "git+https://github.com/makcandrov/syn-solidity-eval#212516e771c69cf5a765fd9560a1bb9c5cd9fcda"
+dependencies = [
+ "alloy-primitives",
+ "proc-macro2",
+ "quick-impl",
+ "syn 3.0.10",
+ "syn-solidity",
+ "thiserror",
 ]
 
 [[package]]
@@ -3390,6 +3395,15 @@ checksum = "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85"
 dependencies = [
  "num-conv",
  "time-core",
+]
+
+[[package]]
+name = "tiny-keccak"
+version = "2.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237"
+dependencies = [
+ "crunchy",
 ]
 
 [[package]]

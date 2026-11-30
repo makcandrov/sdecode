@@ -1,10 +1,10 @@
 use quick_impl::quick_impl;
-use syn::Ident;
 use syn_solidity::{SolIdent, SolPath};
+use syn_solidity_eval::{Resolved, Resolver, ResolverResult};
 
 use crate::pp::{PPContract, PPFile, UserDefinedItem};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub struct Scope<'a> {
     pub file: &'a PPFile<'a>,
     pub contract: Option<&'a PPContract<'a>>,
@@ -53,16 +53,16 @@ impl<'a> Scope<'a> {
 
     pub fn user_defined_item_ident(
         &self,
-        ident: &Ident,
+        ident: &SolIdent,
     ) -> Option<Scoped<'a, &'a UserDefinedItem<'a>>> {
         if let Some(contract) = &self.contract
-            && let Some(udi) = contract.udis.get(ident)
+            && let Some(udi) = contract.udis.get(&ident.0)
         {
             return Some(self.in_contract_scopped(udi, contract));
         }
         self.file
             .udis
-            .get(ident)
+            .get(&ident.0)
             .map(|udi| self.top_level_scopped(udi))
     }
 
@@ -95,5 +95,44 @@ impl<'a> Scope<'a> {
         } else {
             Ok(self.top_level_scopped(udi))
         }
+    }
+}
+
+fn resolve_constant<'a>(
+    Scoped { inner, scope }: Scoped<'a, &'a UserDefinedItem<'a>>,
+) -> ResolverResult<'a, Scope<'a>> {
+    let UserDefinedItem::Variable(var) = inner else {
+        return Err("expected variable");
+    };
+
+    if !var.raw.attributes.has_constant() {
+        return Err("non constant variable");
+    }
+
+    let Some((_, expr)) = &var.raw.initializer else {
+        return Err("this variable doesn't have an initializer, its value cannot be resolved");
+    };
+
+    Ok(Resolved {
+        expr,
+        resolver: scope,
+    })
+}
+
+impl<'a> Resolver<'a> for Scope<'a> {
+    type Error = &'static str;
+
+    fn resolve(&self, path: &SolPath) -> ResolverResult<'a, Self> {
+        let udi = self
+            .user_defined_item_path(path)
+            .map_err(|_| "item not found")?;
+        resolve_constant(udi)
+    }
+
+    fn resolve_ident(&self, ident: &SolIdent) -> ResolverResult<'a, Self> {
+        let udi = self
+            .user_defined_item_ident(ident)
+            .ok_or("item not found")?;
+        resolve_constant(udi)
     }
 }

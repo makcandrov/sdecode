@@ -1,7 +1,6 @@
 use syn::parse_macro_input;
 use syn_solidity::{File, Type};
 
-mod array_size;
 mod attribute;
 mod case;
 mod expansion;
