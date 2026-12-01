@@ -1,4 +1,4 @@
-use proc_macro2::{Span, TokenStream};
+use proc_macro2::{Ident, Span, TokenStream};
 use quote::{ToTokens, quote};
 use syn_solidity::Spanned;
 
@@ -171,22 +171,31 @@ fn expand_storage_decode_impl(
     let alloy_preimages = sc.file.alloy_preimages();
     let alloy_primitives = sc.file.alloy_primitives();
 
+    // Storage variable names are bound as locals in the same scope, so internal locals must not collide with them.
+    let mixed_site = |name: &str| Ident::new(name, Span::mixed_site());
+    let preimages_provider = mixed_site("preimages_provider");
+    let storage_entries = mixed_site("storage_entries");
+    let side = mixed_site("side");
+    let layout = mixed_site("layout");
+    let storage_reader = mixed_site("storage_reader");
+    let remaining = mixed_site("remaining");
+
     let mut fields_decode = TokenStream::new();
     let mut struct_creation = TokenStream::new();
 
     for (contract, var) in vars {
         if let Some(slot) = &var.attrs.slot {
             fields_decode.extend(quote! {
-                let remaining = #sdecode_core::StorageReader::consume_remaining(&mut storage_reader);
-                if remaining.is_not_zero() {
+                let #remaining = #sdecode_core::StorageReader::consume_remaining(&mut #storage_reader);
+                if #remaining.is_not_zero() {
                     return ::core::result::Result::Err(
                         #sdecode_core::StorageError::Layout(
-                            #sdecode_solidity::SolLayoutError::remaining_bytes(remaining)
+                            #sdecode_solidity::SolLayoutError::remaining_bytes(#remaining)
                         )
                     );
                 }
-                ::core::mem::drop(storage_reader);
-                let mut storage_reader = layout.reader_at(#alloy_primitives ::b256!(#slot));
+                ::core::mem::drop(#storage_reader);
+                let mut #storage_reader = #layout.reader_at(#alloy_primitives ::b256!(#slot));
             });
         }
 
@@ -208,7 +217,7 @@ fn expand_storage_decode_impl(
             let #field_name = <
                 #field_ty
                 as #sdecode_solidity ::SolStorageValue<#field_sol_ty>
-            >::decode_storage(&mut storage_reader)
+            >::decode_storage(&mut #storage_reader)
                 .map_err(#sdecode_core ::StorageError::Layout)?;
         });
 
@@ -238,27 +247,27 @@ fn expand_storage_decode_impl(
         impl #sdecode_core ::StorageDecode for #storage_structure_path {
             type LayoutError = #sdecode_solidity::SolLayoutError;
 
-            fn sdecode_mut<P>(
-                preimages_provider: &mut P,
-                storage_entries: impl ::core::iter::IntoIterator<
+            fn sdecode_mut<__P>(
+                #preimages_provider: &mut __P,
+                #storage_entries: impl ::core::iter::IntoIterator<
                     Item = (
                         impl ::core::borrow::Borrow<#alloy_primitives::B256>,
                         impl ::core::borrow::Borrow<#alloy_primitives::B256>,
                     )
                 >,
-            ) -> ::core::result::Result<Self, #sdecode_core ::StorageError<P::Error, Self::LayoutError>>
+            ) -> ::core::result::Result<Self, #sdecode_core ::StorageError<__P::Error, Self::LayoutError>>
             where
-                P: #alloy_preimages ::PreimagesProviderMut,
+                __P: #alloy_preimages ::PreimagesProviderMut,
            {
-                let side = #sdecode_core::MappingKeySide:: #language;
+                let #side = #sdecode_core::MappingKeySide:: #language;
 
-                let mut layout = #sdecode_core ::Storage::decode_mut(preimages_provider, storage_entries, side)
+                let mut #layout = #sdecode_core ::Storage::decode_mut(#preimages_provider, #storage_entries, #side)
                     .map_err(#sdecode_core ::StorageError::Provider)?;
-                let mut storage_reader = layout.reader_at(#alloy_primitives::B256::ZERO);
+                let mut #storage_reader = #layout.reader_at(#alloy_primitives::B256::ZERO);
 
                 #fields_decode
 
-                ::core::mem::drop(storage_reader);
+                ::core::mem::drop(#storage_reader);
 
                 ::core::result::Result::Ok(Self { #struct_creation })
             }

@@ -129,12 +129,6 @@ pub fn get_sol_storage_type(
                     }
                     Err(failed_ident) => {
                         return Err(syn::Error::new(failed_ident.span(), "item not found"));
-                        // if path.len() > 1 {
-                        //     return Err(syn::Error::new(failed_ident.span(), "item not found"));
-                        // } else {
-                        //     let custom_ty = sc.with_super_kw(path.last());
-                        //     quote_spanned! {path.span()=> #custom_ty }
-                        // }
                     }
                 }
             } else {
@@ -153,7 +147,7 @@ pub fn get_default_rust_type(sc: &Scope<'_>, ty: &Type) -> syn::Result<TokenStre
     let result = match ty {
         Type::Address(span, _payable) => quote_spanned! {*span=> #alloy_primitives :: Address },
         Type::Bool(span) => quote_spanned! {*span=> bool },
-        Type::String(span) => quote_spanned! {*span=> String },
+        Type::String(span) => quote_spanned! {*span=> ::std::string::String },
         Type::Bytes(span) => quote_spanned! {*span=> #alloy_primitives :: Bytes },
         Type::FixedBytes(span, size) => {
             assert!(size.get() <= 32);
@@ -202,10 +196,10 @@ pub fn get_default_rust_type(sc: &Scope<'_>, ty: &Type) -> syn::Result<TokenStre
                     let size = Literal::usize_unsuffixed(size);
                     quote_spanned! {array.span()=> [#elem_ty; #size] }
                 } else {
-                    quote_spanned! {array.span()=> Vec<#elem_ty> }
+                    quote_spanned! {array.span()=> ::std::vec::Vec<#elem_ty> }
                 }
             } else {
-                quote_spanned! {array.span()=> Vec<#elem_ty> }
+                quote_spanned! {array.span()=> ::std::vec::Vec<#elem_ty> }
             }
         }
         Type::Tuple(tuple) => {
