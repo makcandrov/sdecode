@@ -81,7 +81,7 @@ fn expand_try_from_u8_impl(_sc: &Scope<'_>, enumm: &PPEnum<'_>) -> syn::Result<T
 
         let index_lit = Literal::u8_unsuffixed(i);
         try_from_u8_match.extend(quote! {
-            #index_lit => Ok(Self::#variant_name),
+            #index_lit => ::core::result::Result::Ok(Self::#variant_name),
         });
     }
 
@@ -98,10 +98,10 @@ fn expand_try_from_u8_impl(_sc: &Scope<'_>, enumm: &PPEnum<'_>) -> syn::Result<T
         impl ::core::convert::TryFrom<u8> for #enum_ident {
             type Error = u8;
 
-            fn try_from(value: u8) -> Result<Self, Self::Error> {
+            fn try_from(value: u8) -> ::core::result::Result<Self, Self::Error> {
                 match value {
                     #try_from_u8_match
-                    value => Err(value),
+                    value => ::core::result::Result::Err(value),
                 }
             }
         }
@@ -142,16 +142,16 @@ fn expand_sol_storage_value_impl(sc: &Scope<'_>, enumm: &PPEnum<'_>) -> syn::Res
     let sol_storage_value_impl = quote! {
         #[automatically_derived]
         impl #sdecode_solidity ::SolStorageValue<Self> for #enum_ident {
-            fn decode_storage<Reader>(storage_reader: &mut Reader) -> ::core::result::Result<Self, #sdecode_solidity::SolLayoutError>
+            fn decode_storage<__Reader>(storage_reader: &mut __Reader) -> ::core::result::Result<Self, #sdecode_solidity::SolLayoutError>
             where
-                Reader: #sdecode_core::StorageReader,
+                __Reader: #sdecode_core::StorageReader,
             {
                 let res = <
                     #sdecode_solidity::helpers::SolEnumHelper<Self, Self>
                     as #sdecode_solidity::SolStorageValue<_>
                 >::decode_storage(storage_reader)?.0;
 
-                Ok(res)
+                ::core::result::Result::Ok(res)
             }
         }
     };

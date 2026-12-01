@@ -141,16 +141,16 @@ fn expand_sol_storage_value_impl(
             clippy::style
         )]
         impl #sdecode_solidity::SolStorageValue<Self> for #structure_path {
-            fn decode_storage<Reader>(storage_reader: &mut Reader) -> Result<Self, #sdecode_solidity::SolLayoutError>
+            fn decode_storage<__Reader>(storage_reader: &mut __Reader) -> ::core::result::Result<Self, #sdecode_solidity::SolLayoutError>
             where
-                Reader: #sdecode_core::StorageReader,
+                __Reader: #sdecode_core::StorageReader,
             {
                 let (#destructure_fields) = <
                     #sdecode_solidity::helpers::SolStructureHelper<Self, _, #sol_storage_types>
                     as #sdecode_solidity::SolStorageValue<_>
                 >::decode_storage(storage_reader)?.0;
 
-                Ok(Self { #destructure_fields })
+                ::core::result::Result::Ok(Self { #destructure_fields })
             }
         }
     };

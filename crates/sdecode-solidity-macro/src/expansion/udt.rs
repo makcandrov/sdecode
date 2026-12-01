@@ -138,16 +138,16 @@ fn expand_sol_storage_value_impl(sc: &Scope<'_>, udt: &PPUdt<'_>) -> syn::Result
             clippy::style
         )]
         impl #sdecode_solidity::SolStorageValue<Self> for #udt_path {
-            fn decode_storage<Reader>(storage_reader: &mut Reader) -> Result<Self, #sdecode_solidity::SolLayoutError>
+            fn decode_storage<__Reader>(storage_reader: &mut __Reader) -> ::core::result::Result<Self, #sdecode_solidity::SolLayoutError>
             where
-                Reader: #sdecode_core::StorageReader,
+                __Reader: #sdecode_core::StorageReader,
             {
                 let value = <
                     #sdecode_solidity::helpers::SolStructureHelper<Self, #typ, #sol_typ>
                     as #sdecode_solidity::SolStorageValue<_>
                 >::decode_storage(storage_reader)?.0;
 
-                Ok(Self::from(value))
+                ::core::result::Result::Ok(<Self as ::core::convert::From<#typ>>::from(value))
             }
         }
     };
@@ -179,13 +179,13 @@ fn expand_sol_mapping_key_type_impl(sc: &Scope<'_>, udt: &PPUdt<'_>) -> syn::Res
                 fn into_sol_mapping_key(self) -> #alloy_primitives::Bytes {
                     <
                         #typ as #sdecode_solidity::SolMappingKeyValue<#sol_typ>
-                    >::into_sol_mapping_key(<#typ>::from(self))
+                    >::into_sol_mapping_key(<#typ as ::core::convert::From<Self>>::from(self))
                 }
 
                 fn try_from_sol_mapping_key(key: #alloy_primitives::Bytes) -> ::core::result::Result<Self, #alloy_primitives::Bytes> {
                     <
                         #typ as #sdecode_solidity::SolMappingKeyValue<#sol_typ>
-                    >::try_from_sol_mapping_key(key).map(Self::from)
+                    >::try_from_sol_mapping_key(key).map(<Self as ::core::convert::From<#typ>>::from)
                 }
             }
         }
